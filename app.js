@@ -5,6 +5,22 @@ var cookieParser = require("cookie-parser");
 var logger = require("morgan");
 require("dotenv").config();
 
+process.on("uncaughtException", (err, origin) => {
+  console.error("\n====== UNCAUGHT EXCEPTION ======");
+  console.error("Origin:", origin);
+  console.error("Message:", err.message);
+  console.error("Stack:", err.stack);
+  console.error("================================\n");
+  process.exit(1);
+});
+
+process.on("unhandledRejection", (reason, promise) => {
+  console.error("\n====== UNHANDLED PROMISE REJECTION ======");
+  console.error("Reason:", reason?.message || reason);
+  console.error("Stack:", reason?.stack || "No stack trace available");
+  console.error("=========================================\n");
+});
+
 var usersRouter = require("./routes/users");
 var productsRouter = require(`./routes/products`);
 
@@ -20,7 +36,13 @@ mongoose.set("strictQuery", false);
 const mongoDB = process.env.MONGODB_URI || process.env.DEV_DB_URL;
 console.log(mongoDB);
 
-main().catch((err) => console.log(err));
+main().catch((err) => {
+  console.error("\n====== MONGODB CONNECTION ERROR ======");
+  console.error("Message:", err.message);
+  console.error("Stack:", err.stack);
+  console.error("=====================================\n");
+  process.exit(1);
+});
 async function main() {
   await mongoose.connect(mongoDB);
   console.log("connected to mongoDB");
@@ -71,7 +93,7 @@ app.use(function (err, req, res, next) {
 
   // render the error page
   res.status(err.status || 500);
-  res.send("error");
+  res.send(req.app.get("env") === "development" ? err.message : "error");
 });
 
 module.exports = app;
