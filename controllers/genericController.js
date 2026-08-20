@@ -16,7 +16,6 @@ exports.schema = asyncHandler(async (req, res, next) => {
   const Model = getModel(req.params.type);
   const schema = Model.schema.paths;
   const schemaDetails = Object.keys(schema)
-    .filter((key) => !key.startsWith("_")) // Filter out keys starting with '_'
     .map((key) => {
       return {
         key: key,

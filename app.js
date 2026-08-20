@@ -25,6 +25,7 @@ var usersRouter = require("./routes/users");
 var productsRouter = require(`./routes/products`);
 
 var genericRouter = require(`./routes/generic`);
+var discountsRouter = require("./routes/discounts");
 const cors = require("cors");
 var app = express();
 const helmet = require("helmet");
@@ -79,6 +80,7 @@ app.use(limiter);
 app.use("/generic", genericRouter);
 app.use("/users", usersRouter);
 app.use("/products", productsRouter);
+app.use("/discounts", discountsRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {

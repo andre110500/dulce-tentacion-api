@@ -107,7 +107,6 @@ exports.product_schema = asyncHandler(async (req, res, next) => {
   //
   const schema = Product.schema.paths;
   const schemaDetails = Object.keys(schema)
-    .filter((key) => !key.startsWith("_")) // Filter out keys starting with '_'
     .map((key) => {
       return {
         key: key,
