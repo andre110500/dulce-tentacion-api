@@ -53,6 +53,7 @@ exports.create = [
         quantity: req.body.quantity,
         productId: req.body.productId || undefined,
         type: req.body.type,
+        imgUrl: req.body.imgUrl || undefined,
       });
 
       await discount.save();
@@ -84,6 +85,7 @@ exports.update = [
         quantity: req.body.quantity,
         productId: req.body.productId || undefined,
         type: req.body.type,
+        imgUrl: req.body.imgUrl || undefined,
       };
 
       await Discount.findByIdAndUpdate(req.params.id, updatedDiscount, { runValidators: true });

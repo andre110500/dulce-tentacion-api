@@ -12,6 +12,7 @@ const DiscountSchema = new Schema({
     enum: ["frozen-treat", "ice-cream", "add-on", "drink", "cigarette"],
     required: true,
   },
+  imgUrl: { type: String, required: false },
 });
 
 module.exports = mongoose.model("Discount", DiscountSchema);
