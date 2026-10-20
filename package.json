@@ -7,7 +7,8 @@
     "devstart": " nodemon ./bin/www",
     "seed:drinks": "node ./scripts/seedDrinks.js",
     "seed:cigarettes": "node ./scripts/seedCigarettes.js",
-    "seed:add-on-subtypes": "node ./scripts/seedAddOnSubTypes.js"
+    "seed:add-on-subtypes": "node ./scripts/seedAddOnSubTypes.js",
+    "migrate:discount-active": "node ./scripts/migrateDiscountActive.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

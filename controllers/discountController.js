@@ -8,7 +8,26 @@ const validation = [
   body("name", "name must be specified").trim().isLength({ min: 1 }).escape(),
   body("value", "value must be a number").isNumeric(),
   body("quantity", "quantity must be a number").isNumeric(),
+  body("active", "active must be a boolean").optional().isBoolean(),
 ];
+
+// Acepta booleanos reales o los strings "true"/"false" que puede enviar el frontend.
+// Si el valor no es reconocible devuelve undefined para no pisar el default del schema.
+const parseBoolean = (value) => {
+  if (typeof value === "boolean") {
+    return value;
+  }
+
+  if (value === "true") {
+    return true;
+  }
+
+  if (value === "false") {
+    return false;
+  }
+
+  return undefined;
+};
 
 exports.schema = asyncHandler(async (req, res, next) => {
   const schema = Discount.schema.paths;
@@ -54,6 +73,7 @@ exports.create = [
         productId: req.body.productId || undefined,
         type: req.body.type,
         imgUrl: req.body.imgUrl || undefined,
+        active: parseBoolean(req.body.active) ?? true,
       });
 
       await discount.save();
@@ -87,6 +107,12 @@ exports.update = [
         type: req.body.type,
         imgUrl: req.body.imgUrl || undefined,
       };
+
+      // Solo se actualiza active si viene en el body; si no, se conserva el valor actual.
+      const active = parseBoolean(req.body.active);
+      if (active !== undefined) {
+        updatedDiscount.active = active;
+      }
 
       await Discount.findByIdAndUpdate(req.params.id, updatedDiscount, { runValidators: true });
       res.status(200).json({});

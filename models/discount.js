@@ -13,6 +13,7 @@ const DiscountSchema = new Schema({
     required: true,
   },
   imgUrl: { type: String, required: false },
+  active: { type: Boolean, default: true },
 });
 
 module.exports = mongoose.model("Discount", DiscountSchema);
