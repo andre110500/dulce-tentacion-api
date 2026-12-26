@@ -8,7 +8,9 @@
     "seed:drinks": "node ./scripts/seedDrinks.js",
     "seed:cigarettes": "node ./scripts/seedCigarettes.js",
     "seed:add-on-subtypes": "node ./scripts/seedAddOnSubTypes.js",
-    "migrate:discount-active": "node ./scripts/migrateDiscountActive.js"
+    "migrate:discount-active": "node ./scripts/migrateDiscountActive.js",
+    "db:backup": "node ./scripts/backupDb.js",
+    "db:restore": "node ./scripts/restoreDb.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

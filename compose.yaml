@@ -28,6 +28,8 @@ services:
           action: sync
   database:
     image: mongo
+    volumes:
+      - db-data:/data/db
     ports:
       - 27017:27017
     environment:
@@ -65,4 +67,6 @@ services:
 # secrets:
 #   db-password:
 #     file: db/password.txt
+volumes:
+  db-data:
 
