@@ -27,6 +27,7 @@ var productsRouter = require(`./routes/products`);
 var genericRouter = require(`./routes/generic`);
 var discountsRouter = require("./routes/discounts");
 var carouselRouter = require("./routes/carousel");
+var statusRouter = require("./routes/status");
 const cors = require("cors");
 var app = express();
 const helmet = require("helmet");
@@ -60,9 +61,14 @@ app.use(cookieParser());
 app.use(helmet());
 /* app.use(express.static(path.join(__dirname, "public"))); */
 
-const allowedOrigins =
-  process.env.CLIENTSCORS_ALLOWED_ORIGINS?.split(",") ||
-  process.env.DEV_CORS_ALLOWED_ORIGINS.split(",");
+const allowedOrigins = (
+  process.env.CLIENTSCORS_ALLOWED_ORIGINS ||
+  process.env.DEV_CORS_ALLOWED_ORIGINS ||
+  ""
+)
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 console.log(allowedOrigins);
 app.use(
   cors({
@@ -82,6 +88,7 @@ app.use("/users", usersRouter);
 app.use("/products", productsRouter);
 app.use("/discounts", discountsRouter);
 app.use("/carousel", carouselRouter);
+app.use("/status", statusRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {

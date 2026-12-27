@@ -3,6 +3,34 @@
 API en Node.js/Express con MongoDB (Mongoose). Para levantarla con Docker,
 ver [`README.Docker.md`](README.Docker.md).
 
+## Estado del local (Abierto/Cerrado) para la web
+
+El bot de WhatsApp y su control por Telegram publican el estado del local en
+`PUT /status`; la página web de Gatsby lo lee desde `GET /status` cada 30 s.
+
+- `GET /status` (público): combina el horario normal (zona horaria
+  `America/Argentina/Buenos_Aires` + feriados) con el override manual
+  (`mode: auto | open | closed`, `expiresAt`) y devuelve `isOpen`, `mode`,
+  `nextOpenAt`, `closesAt`, `updatedAt`, `source`, `timezone`.
+- `PUT /status` (protegido con `Authorization: Bearer <STORE_STATUS_TOKEN>`):
+  recibe `{ mode, expiresAt, source }`. Para `open`/`closed`, `expiresAt` es
+  obligatorio (epoch ms); los overrides vencidos se normalizan a `auto`.
+- Variable nueva en la API: `STORE_STATUS_TOKEN` (si falta, el `PUT` responde
+  503). Tiene que ser el mismo valor que en el `.env` del bot.
+- El token de escritura no se expone en la web: solo lo usa el bot/control
+  desde la PC (llamada server-to-server, no necesita CORS).
+- `CLIENTSCORS_ALLOWED_ORIGINS` acepta varios orígenes separados por coma
+  (con o sin espacios). El dominio de la web de Gatsby tiene que estar ahí
+  para que el navegador pueda leer `GET /status`; el dominio de la PC del bot
+  no hace falta porque el bot no corre en un navegador.
+- La lógica de horario/feriados está en `utils/storeSchedule.js` y
+  `config/holidays-2026.json`. Es la misma que usa el bot
+  (`config/schedule.js` / `holidays-2026.json`): si se cambia el horario o se
+  agregan feriados, actualizar ambos lados.
+- El documento singleton se guarda en Mongo (colección `storestatuses`,
+  `_id: "store-status"`). Si la PC del bot está apagada, la API sigue
+  calculando el horario normal y dejando de aplicar overrides vencidos.
+
 ## Backup y restauración de la base de datos
 
 Se agregaron scripts para guardar una copia completa de MongoDB y poder
