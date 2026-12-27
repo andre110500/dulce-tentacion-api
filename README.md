@@ -3,6 +3,48 @@
 API en Node.js/Express con MongoDB (Mongoose). Para levantarla con Docker,
 ver [`README.Docker.md`](README.Docker.md).
 
+## Tests y pre-commit
+
+Los tests usan el runner integrado de Node (`node:test`). Las dependencias de
+test (`supertest` y `mongodb-memory-server`) están solo en `devDependencies`,
+así que no se instalan en producción (`npm ci --omit=dev`).
+
+```bash
+npm test                 # corre tests unitarios + integración
+npm run test:unit        # solo tests unitarios (rápidos, sin Mongo)
+npm run test:integration # solo tests de integración con Mongo en memoria
+npm run test:watch
+```
+
+### Tests de integración y base de datos de test
+
+`test/integration.test.js` levanta la app completa con Express y una base
+MongoDB descartable en memoria (`mongodb-memory-server`). Esa base:
+
+- Se crea al empezar el archivo de test y se apaga/borra al terminar.
+- No lee ni usa `MONGODB_URI` / `DEV_DB_URL` del `.env`: la URI de la base en
+  memoria se inyecta en el proceso de test antes de cargar `app.js`.
+- Nunca toca la base real de desarrollo ni la de producción.
+- La primera vez que se corre puede descargar el binario de MongoDB y dejarlo
+  cacheado en la máquina; después funciona sin red.
+- Corre con `NODE_ENV=test`, por lo que `POST /users/signup` está habilitado
+  (igual que en desarrollo) para poder probar el flujo de login/JWT.
+
+Los tests de integración cubren las rutas reales de `app.js`: `/status`,
+`/users`, `/discounts`, `/products`, `/carousel`, `/generic` y el handler 404,
+incluyendo validaciones, autenticación JWT, persistencia y normalización de
+datos en Mongoose.
+
+### Pre-commit
+
+El hook `.githooks/pre-commit` corre `npm test` antes de cada commit y lo
+aborta si algo falla. Para activarlo en un clon nuevo alcanza con `npm install`
+(el script `prepare` configura `core.hooksPath`), o manualmente:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Estado del local (Abierto/Cerrado) para la web
 
 El bot de WhatsApp y su control por Telegram publican el estado del local en
